@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: lab11-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=XXX777XXX32!
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "XXX777XXX32!" -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - lab11-network
+
+  webapi:
+    build:
+      context: ./WebAPI
+      dockerfile: Dockerfile
+    container_name: lab11-webapi
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=Northwind;User Id=sa;Password=XXX777XXX32!;TrustServerCertificate=True;
+    ports:
+      - "5001:80"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - lab11-network
+
+  tcpserver:
+    build:
+      context: ./TCPServer
+      dockerfile: Dockerfile
+    container_name: lab11-tcpserver
+    environment:
+      - DB_CONNECTION_STRING=Server=sqlserver,1433;Database=StockDB;User Id=sa;Password=XXX777XXX32!;TrustServerCertificate=True;
+      - TCP_PORT=5000
+    ports:
+      - "5000:5000"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - lab11-network
+
+volumes:
+  sqlserver-data:
+
+networks:
+  lab11-network:
+    driver: bridge
