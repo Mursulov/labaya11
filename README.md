@@ -14,9 +14,7 @@ chmod +x full-setup-lab11.sh
 ./full-setup-lab11.sh
 ```
 
-## 📚 Документация
 
-Полная документация: [Lab11/README.md](Lab11/README.md)
 
 ## 🔗 Сервисы
 
